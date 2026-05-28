@@ -14,12 +14,12 @@
   <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="apple-touch-icon" href="assets/images/animal-lion.png">
-  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="styles.css?v=deploy-ready-1">
   <script type="module" src="assets/model-viewer.min.js"></script>
 </head>
 <body>
   <main class="app-shell">
-    <section class="hero-card">
+    <section class="hero-card" id="legacy-hero" hidden>
       <div class="hero-copy">
         <p class="eyebrow">Слушай и нажимай</p>
         <h1>Буквик и весёлый алфавит</h1>
@@ -52,7 +52,87 @@
       </div>
     </section>
 
-    <section class="progress-card">
+    <section class="profile-card" aria-label="Профиль ребёнка">
+      <div>
+        <p class="section-label">Профиль</p>
+        <h2 id="profile-title">Маленький герой</h2>
+        <p class="profile-summary" id="profile-summary">Возраст и интересы подберут задания.</p>
+      </div>
+      <div class="profile-actions">
+        <button class="secondary-button" id="parent-login-button" type="button">Вход для родителя</button>
+        <button class="secondary-button" id="edit-profile-button" type="button">Профиль</button>
+      </div>
+      <div class="reward-shelf" id="reward-shelf">🦁 Наклейка Барри</div>
+    </section>
+
+    <section class="adventure-card" aria-label="Карта приключений">
+      <div class="adventure-heading">
+        <div>
+          <p class="section-label">Карта</p>
+          <h2>Острова Буквика</h2>
+        </div>
+        <div class="daily-pass" id="daily-pass">Сегодня доступно: 3 занятия</div>
+      </div>
+      <div class="adventure-map" id="adventure-map">
+        <div class="map-cloud map-cloud--one"></div>
+        <div class="map-cloud map-cloud--two"></div>
+        <div class="map-sun"></div>
+        <svg class="map-route" viewBox="0 0 320 680" aria-hidden="true">
+          <path d="M94 94 C235 125 244 220 140 268 C45 313 70 404 210 438 C288 459 242 578 103 610" />
+        </svg>
+        <button class="island-card island-card--active" type="button" data-island="letters">
+          <span class="island-emoji">🔤</span>
+          <span class="island-title">Остров букв</span>
+          <span class="island-note">Буквы, звуки, картинки</span>
+        </button>
+        <button class="island-card island-card--active" type="button" data-island="numbers">
+          <span class="island-emoji">🔢</span>
+          <span class="island-title">Остров цифр</span>
+          <span class="island-note">Числа и простой счёт</span>
+        </button>
+        <button class="island-card island-card--ai" type="button" data-island="stories">
+          <span class="island-emoji">📖</span>
+          <span class="island-title">Сказочная мастерская</span>
+          <span class="island-note">AI-сказки из кнопок</span>
+        </button>
+        <button class="island-card island-card--soon" type="button" data-island="creative">
+          <span class="island-emoji">🎨</span>
+          <span class="island-title">Творчество</span>
+          <span class="island-note">Скоро: задания и раскраски</span>
+        </button>
+        <button class="island-card island-card--soon" type="button" data-island="cartoons">
+          <span class="island-emoji">🎬</span>
+          <span class="island-title">Мультики</span>
+          <span class="island-note">Скоро: обучающие истории</span>
+        </button>
+      </div>
+      <p class="adventure-status" id="adventure-status">Начни с острова букв или цифр.</p>
+    </section>
+
+    <section class="module-screen" id="module-screen" hidden>
+      <div class="module-topbar">
+        <button class="secondary-button" id="close-module-button" type="button">← Карта</button>
+        <div class="module-badge" id="module-status-badge">Текущий урок</div>
+      </div>
+      <div class="module-hero">
+        <div class="module-emoji" id="module-emoji">🔤</div>
+        <div>
+          <p class="section-label">Урок</p>
+          <h2 id="module-title">Остров букв</h2>
+          <p class="module-description" id="module-description">Начни первое задание.</p>
+        </div>
+      </div>
+      <div class="module-task-card">
+        <strong id="module-target">Открыть 5 букв</strong>
+        <p id="module-helper">Барри будет говорить задания вслух.</p>
+      </div>
+      <div class="dialog-actions">
+        <button class="primary-button" id="module-start-button" type="button">▶ Начать задание</button>
+        <button class="secondary-button" id="module-complete-button" type="button">✓ Завершить урок</button>
+      </div>
+    </section>
+
+    <section class="progress-card" id="legacy-progress" hidden>
       <div class="progress-heading">
         <div>
           <p class="section-label">Звёздочки</p>
@@ -67,7 +147,7 @@
       <p class="progress-note" id="progress-note">Прогресс сохраняется на этом устройстве</p>
     </section>
 
-    <section class="lesson-card">
+    <section class="lesson-card" id="letters-lesson" hidden>
       <div class="guide-panel">
         <div class="guide-copy">
           <p class="guide-text" id="guide-text">Нажми на букву. Я скажу, как она звучит.</p>
@@ -132,7 +212,7 @@
       </div>
     </section>
 
-    <section class="lesson-card numbers-section-card">
+    <section class="lesson-card numbers-section-card" id="numbers-lesson" hidden>
       <div class="lesson-header">
         <div>
           <p class="section-label">Цифры</p>
@@ -196,9 +276,144 @@
         </div>
       </div>
     </section>
+
+    <section class="lesson-card activity-lesson" id="activity-lesson" hidden>
+      <div class="guide-panel">
+        <div class="guide-copy">
+          <p class="guide-text" id="activity-guide-text">Слушай и выбирай.</p>
+        </div>
+      </div>
+      <div class="lesson-header">
+        <div>
+          <p class="section-label" id="activity-label">Задание</p>
+          <h2 id="activity-title">Слоговая тропа</h2>
+        </div>
+      </div>
+      <div class="activity-grid" id="activity-grid"></div>
+      <p class="game-result" id="activity-result" aria-live="polite"></p>
+    </section>
   </main>
 
+  <dialog class="app-dialog" id="onboarding-dialog">
+    <form class="dialog-panel" id="onboarding-form" method="dialog">
+      <div class="dialog-heading">
+        <div>
+          <p class="section-label">Старт для родителя</p>
+          <h2>Подберём обучение</h2>
+        </div>
+      </div>
+      <div class="auth-choice">
+        <button class="secondary-button" id="google-login-button" type="button">Продолжить с Google</button>
+      </div>
+      <label class="field-label">
+        Email родителя
+        <input id="parent-email-input" name="parentEmail" type="email" autocomplete="email" placeholder="parent@email.com">
+      </label>
+      <label class="field-label">
+        Имя ребёнка
+        <input id="onboarding-child-name-input" name="childName" autocomplete="off" placeholder="Например, Миша">
+      </label>
+      <label class="field-label">
+        Возраст
+        <select id="onboarding-child-age-input" name="age">
+          <option value="3">3 года</option>
+          <option value="4">4 года</option>
+          <option value="5">5 лет</option>
+          <option value="6">6 лет</option>
+        </select>
+      </label>
+      <label class="field-label">
+        Для чего учимся
+        <select id="learning-goal-input" name="learningGoal">
+          <option value="habit">Привычка каждый день</option>
+          <option value="letters">Буквы и звуки</option>
+          <option value="school">Подготовка к школе</option>
+          <option value="speech">Речь и внимание</option>
+        </select>
+      </label>
+      <label class="field-label">
+        Что ребёнку интересно
+        <input id="onboarding-interests-input" name="interests" autocomplete="off" placeholder="динозавры, космос, машинки">
+      </label>
+      <div class="field-label">
+        Кто будет рядом
+        <div class="companion-picker" id="onboarding-companion-picker">
+          <button class="companion-choice is-selected" type="button" data-companion="lion">🦁 Барри</button>
+          <button class="companion-choice" type="button" data-companion="robot">🤖 Роби</button>
+          <button class="companion-choice" type="button" data-companion="dino">🦖 Дино</button>
+          <button class="companion-choice" type="button" data-companion="fox">🦊 Лисёнок</button>
+        </div>
+      </div>
+      <div class="dialog-actions">
+        <button class="primary-button" type="submit">Начать бесплатно</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog class="app-dialog" id="profile-dialog">
+    <form class="dialog-panel" id="profile-form" method="dialog">
+      <div class="dialog-heading">
+        <div>
+          <p class="section-label">Родительский шаг</p>
+          <h2>Настроим мир ребёнка</h2>
+        </div>
+        <button class="icon-button" id="close-profile-dialog" type="button" aria-label="Закрыть">×</button>
+      </div>
+      <label class="field-label">
+        Имя ребёнка
+        <input id="child-name-input" name="childName" autocomplete="off" placeholder="Например, Миша">
+      </label>
+      <label class="field-label">
+        Возраст
+        <select id="child-age-input" name="age">
+          <option value="3">3 года</option>
+          <option value="4">4 года</option>
+          <option value="5">5 лет</option>
+          <option value="6">6 лет</option>
+        </select>
+      </label>
+      <label class="field-label">
+        Интересы
+        <input id="child-interests-input" name="interests" autocomplete="off" placeholder="динозавры, космос, машинки">
+      </label>
+      <div class="field-label">
+        Герой
+        <div class="companion-picker" id="profile-companion-picker">
+          <button class="companion-choice" type="button" data-companion="lion">🦁 Барри</button>
+          <button class="companion-choice" type="button" data-companion="robot">🤖 Роби</button>
+          <button class="companion-choice" type="button" data-companion="dino">🦖 Дино</button>
+          <button class="companion-choice" type="button" data-companion="fox">🦊 Лисёнок</button>
+        </div>
+      </div>
+      <div class="dialog-actions">
+        <button class="primary-button" id="save-profile-button" type="submit">Сохранить</button>
+        <button class="secondary-button" id="skip-profile-button" type="button">Позже</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog class="app-dialog" id="ai-dialog">
+    <div class="dialog-panel">
+      <div class="dialog-heading">
+        <div>
+          <p class="section-label">AI mock</p>
+          <h2>Собери сказку</h2>
+        </div>
+        <button class="icon-button" id="close-ai-dialog" type="button" aria-label="Закрыть">×</button>
+      </div>
+      <div class="builder-grid" id="story-builder"></div>
+      <div class="dialog-actions">
+        <button class="primary-button" id="generate-story-button" type="button">▶ Рассказать сказку</button>
+        <button class="secondary-button" id="repeat-story-button" type="button">🔊 Ещё раз</button>
+      </div>
+      <article class="story-output" id="story-output" aria-live="polite">
+        Выбери героя, место и настроение. Барри расскажет сказку вслух.
+      </article>
+    </div>
+  </dialog>
+
+  <script src="product-core.js?v=deploy-ready-1"></script>
   <script type="module" src="lumi-3d.js"></script>
-  <script src="app.js"></script>
+  <script src="app.js?v=deploy-ready-1"></script>
 </body>
 </html>

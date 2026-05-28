@@ -152,6 +152,57 @@ const guideAvatar = document.getElementById("guide-avatar");
 const gameGuideAvatar = document.getElementById("game-guide-avatar");
 const guideText = document.getElementById("guide-text");
 const gameGuideText = document.getElementById("game-guide-text");
+const productCore = window.BukvikProductCore;
+const appShell = document.querySelector(".app-shell");
+const profileTitle = document.getElementById("profile-title");
+const profileSummary = document.getElementById("profile-summary");
+const rewardShelf = document.getElementById("reward-shelf");
+const parentLoginButton = document.getElementById("parent-login-button");
+const editProfileButton = document.getElementById("edit-profile-button");
+const dailyPass = document.getElementById("daily-pass");
+const adventureMap = document.getElementById("adventure-map");
+const adventureStatus = document.getElementById("adventure-status");
+const moduleScreen = document.getElementById("module-screen");
+const closeModuleButton = document.getElementById("close-module-button");
+const moduleStatusBadge = document.getElementById("module-status-badge");
+const moduleEmoji = document.getElementById("module-emoji");
+const moduleTitle = document.getElementById("module-title");
+const moduleDescription = document.getElementById("module-description");
+const moduleTarget = document.getElementById("module-target");
+const moduleHelper = document.getElementById("module-helper");
+const moduleStartButton = document.getElementById("module-start-button");
+const moduleCompleteButton = document.getElementById("module-complete-button");
+const lettersLesson = document.getElementById("letters-lesson");
+const numbersLesson = document.getElementById("numbers-lesson");
+const activityLesson = document.getElementById("activity-lesson");
+const activityGuideText = document.getElementById("activity-guide-text");
+const activityLabel = document.getElementById("activity-label");
+const activityTitle = document.getElementById("activity-title");
+const activityGrid = document.getElementById("activity-grid");
+const activityResult = document.getElementById("activity-result");
+const profileDialog = document.getElementById("profile-dialog");
+const profileForm = document.getElementById("profile-form");
+const closeProfileDialogButton = document.getElementById("close-profile-dialog");
+const skipProfileButton = document.getElementById("skip-profile-button");
+const childNameInput = document.getElementById("child-name-input");
+const childAgeInput = document.getElementById("child-age-input");
+const childInterestsInput = document.getElementById("child-interests-input");
+const onboardingDialog = document.getElementById("onboarding-dialog");
+const onboardingForm = document.getElementById("onboarding-form");
+const googleLoginButton = document.getElementById("google-login-button");
+const parentEmailInput = document.getElementById("parent-email-input");
+const onboardingChildNameInput = document.getElementById("onboarding-child-name-input");
+const onboardingChildAgeInput = document.getElementById("onboarding-child-age-input");
+const learningGoalInput = document.getElementById("learning-goal-input");
+const onboardingInterestsInput = document.getElementById("onboarding-interests-input");
+const onboardingCompanionPicker = document.getElementById("onboarding-companion-picker");
+const profileCompanionPicker = document.getElementById("profile-companion-picker");
+const aiDialog = document.getElementById("ai-dialog");
+const closeAiDialogButton = document.getElementById("close-ai-dialog");
+const storyBuilder = document.getElementById("story-builder");
+const generateStoryButton = document.getElementById("generate-story-button");
+const repeatStoryButton = document.getElementById("repeat-story-button");
+const storyOutput = document.getElementById("story-output");
 
 // State
 let learnedLetters = new Set();
@@ -166,7 +217,13 @@ let speechRate = 1.0;
 let speakTimer = null;
 let speakingLocked = false;
 let resizeTimer = null;
+let currentStoryText = "";
+let selectedCompanionId = "lion";
 const storageKey = "bukvik-progress-v1";
+const productStorageKey = "bukvik-product-v1";
+const todayKey = new Date().toISOString().slice(0, 10);
+const demoOpenModules = new Set(["letters", "syllables", "words", "numbers", "pictures", "animals"]);
+let productState = loadProductState();
 
 // iOS Safari: разблокировка аудио при первом касании
 let audioUnlocked = false;
@@ -180,6 +237,620 @@ document.addEventListener("touchstart", unlockAudio, { once: true, passive: true
 document.addEventListener("click", unlockAudio, { once: true });
 const flowerMeadow = document.getElementById("flower-meadow");
 const flowerEmojis = ["🌸", "🌼", "🌺", "🌻", "🌷", "🌹", "💐", "🏵️"];
+
+function getDefaultProductState() {
+  return {
+    profile: productCore.normalizeProfile({ age: 4, interests: ["животные"] }),
+    companionId: "lion",
+    parent: {
+      email: "",
+      authMethod: "guest",
+      role: "owner",
+    },
+    learningGoal: "habit",
+    onboardingComplete: false,
+    plan: "free",
+    cloudSaved: false,
+    completedModules: [],
+    activeModuleId: "",
+    habit: {
+      lastPracticeDate: "",
+      streak: 0,
+      completedToday: false,
+      streakBurned: false,
+    },
+    profilePromptShown: false,
+    daily: {
+      date: todayKey,
+      sessionsUsed: 0,
+      aiGenerationsUsed: 0,
+    },
+    storyChoice: {
+      hero: "lion",
+      place: "forest",
+      mood: "funny",
+      lesson: "letter",
+    },
+  };
+}
+
+function loadProductState() {
+  const defaults = getDefaultProductState();
+
+  try {
+    const raw = window.localStorage.getItem(productStorageKey);
+    if (!raw) return defaults;
+
+    const saved = JSON.parse(raw);
+    const daily = saved.daily?.date === todayKey
+      ? saved.daily
+      : defaults.daily;
+
+    return {
+      ...defaults,
+      ...saved,
+      parent: {
+        ...defaults.parent,
+        ...(saved.parent || {}),
+      },
+      profile: productCore.normalizeProfile(saved.profile || defaults.profile),
+      companionId: productCore.normalizeCompanion(saved.companionId).id,
+      daily: {
+        ...defaults.daily,
+        ...daily,
+        date: todayKey,
+      },
+      storyChoice: {
+        ...defaults.storyChoice,
+        ...(saved.storyChoice || {}),
+      },
+      completedModules: Array.isArray(saved.completedModules) ? saved.completedModules : defaults.completedModules,
+      habit: {
+        ...defaults.habit,
+        ...(saved.habit || {}),
+        completedToday: saved.habit?.lastPracticeDate === todayKey ? Boolean(saved.habit?.completedToday) : false,
+      },
+    };
+  } catch (error) {
+    return defaults;
+  }
+}
+
+function saveProductState() {
+  try {
+    window.localStorage.setItem(productStorageKey, JSON.stringify(productState));
+  } catch (error) {
+    adventureStatus.textContent = "Профиль работает только пока открыта эта страница";
+  }
+}
+
+function getCurrentAccess() {
+  return productCore.getDailyAccess({
+    role: productState.parent.role,
+    plan: productState.plan,
+    sessionsUsed: productState.daily.sessionsUsed,
+    aiGenerationsUsed: productState.daily.aiGenerationsUsed,
+  });
+}
+
+function getLearningPath() {
+  return productCore.buildLearningPath({
+    age: productState.profile.age,
+    learningGoal: productState.learningGoal,
+    interests: productState.profile.interests,
+  });
+}
+
+function getModuleStatusMap(path = getLearningPath()) {
+  return new Map(productCore.getModuleStatuses(path, productState.completedModules)
+    .map((item) => [item.id, item.status]));
+}
+
+function getCurrentModule(path = getLearningPath()) {
+  return path.find((module) => !productState.completedModules.includes(module.id)) || path[path.length - 1];
+}
+
+function canOpenModule(moduleId, status) {
+  return status !== "locked" || demoOpenModules.has(moduleId);
+}
+
+function getDayWord(count) {
+  if (count % 10 === 1 && count % 100 !== 11) return "день";
+  if ([2, 3, 4].includes(count % 10) && ![12, 13, 14].includes(count % 100)) return "дня";
+  return "дней";
+}
+
+function getMaxNumberForAge() {
+  const age = productState.profile.age;
+  if (age <= 3) return 20;
+  if (age === 4) return 50;
+  return 100;
+}
+
+function renderProductShell() {
+  const profile = productState.profile;
+  const companion = productCore.normalizeCompanion(productState.companionId);
+  const track = productCore.getAgeTrack(profile.age);
+  const access = getCurrentAccess();
+  const reward = productCore.getRewardForProgress({
+    completedModules: productState.completedModules.length,
+    streak: productState.habit.streak,
+  });
+  const goalLabels = {
+    habit: "ежедневная привычка",
+    letters: "буквы и звуки",
+    school: "подготовка к школе",
+    speech: "речь и внимание",
+  };
+  const interests = profile.interests.length
+    ? profile.interests.join(", ")
+    : "интересы можно добавить позже";
+
+  profileTitle.textContent = `${companion.emoji} ${profile.childName}: ${track.label}`;
+  profileSummary.textContent = `${track.focus}. Цель: ${goalLabels[productState.learningGoal] || goalLabels.habit}. Интересы: ${interests}.`;
+  rewardShelf.textContent = `${reward.emoji} ${reward.title} · ${productState.habit.streak} ${getDayWord(productState.habit.streak)} подряд`;
+  dailyPass.textContent = "Тестовый режим: безлимит";
+  renderAdventureMap();
+}
+
+function setCompanionSelection(picker, companionId) {
+  if (!picker) return;
+  picker.querySelectorAll(".companion-choice").forEach((button) => {
+    button.classList.toggle("is-selected", button.dataset.companion === companionId);
+  });
+}
+
+function bindCompanionPicker(picker) {
+  picker?.addEventListener("click", (event) => {
+    const button = event.target.closest(".companion-choice");
+    if (!button) return;
+    selectedCompanionId = productCore.normalizeCompanion(button.dataset.companion).id;
+    setCompanionSelection(picker, selectedCompanionId);
+    const companion = productCore.normalizeCompanion(selectedCompanionId);
+    speakScene(`companion-${companion.id}`, companion.voiceIntro);
+  });
+}
+
+function renderAdventureMap() {
+  const path = getLearningPath();
+  const statuses = getModuleStatusMap(path);
+  const current = getCurrentModule(path);
+  const decor = `
+    <div class="map-cloud map-cloud--one"></div>
+    <div class="map-cloud map-cloud--two"></div>
+    <div class="map-sun"></div>
+    <svg class="map-route" viewBox="0 0 320 820" aria-hidden="true">
+      <path d="M94 94 C235 125 244 220 140 268 C45 313 70 404 210 438 C288 459 242 578 103 610 C30 650 82 748 226 774" />
+    </svg>
+  `;
+
+  adventureMap.innerHTML = decor;
+  path.slice(0, 7).forEach((module, index) => {
+    const status = statuses.get(module.id);
+    const isDemoOpen = canOpenModule(module.id, status);
+    const visualStatus = isDemoOpen && status === "locked" ? "current" : status;
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = `island-card island-card--${visualStatus}`;
+    button.dataset.island = module.id;
+    button.dataset.status = status;
+    button.disabled = !isDemoOpen;
+    button.innerHTML = `
+      <span class="island-step">${status === "complete" ? "✓" : index + 1}</span>
+      <span class="island-emoji">${isDemoOpen ? module.emoji : "🔒"}</span>
+      <span class="island-title">${module.shortTitle}</span>
+      <span class="island-note">${module.description}</span>
+    `;
+    adventureMap.appendChild(button);
+  });
+
+  if (current) {
+    adventureStatus.textContent = `Следующий шаг: ${current.title}.`;
+  }
+}
+
+function openModule(moduleId) {
+  const path = getLearningPath();
+  const module = path.find((item) => item.id === moduleId);
+  const status = getModuleStatusMap(path).get(moduleId);
+  if (!module || !canOpenModule(moduleId, status)) {
+    adventureStatus.textContent = "Этот остров откроется после предыдущего урока.";
+    speak("Сначала пройди предыдущий остров.");
+    return;
+  }
+
+  const companion = productCore.normalizeCompanion(productState.companionId);
+  productState.activeModuleId = moduleId;
+  lettersLesson.hidden = true;
+  numbersLesson.hidden = true;
+  activityLesson.hidden = true;
+  saveProductState();
+  moduleEmoji.textContent = module.emoji;
+  moduleTitle.textContent = module.title;
+  moduleDescription.textContent = module.description;
+  moduleTarget.textContent = module.lessonTarget;
+  moduleStartButton.hidden = false;
+  moduleStatusBadge.textContent = status === "complete" ? "Урок пройден" : "Текущий урок";
+  moduleHelper.textContent = status === "complete"
+    ? "Можно повторить или идти дальше по карте."
+    : `Задание короткое: слушай ${companion.name} и нажимай большие кнопки.`;
+  if (!countDailySession(module.title)) return;
+  showLessonView(moduleId);
+}
+
+function resetLessonView() {
+  appShell.classList.remove("is-lesson-view");
+  moduleScreen.classList.remove("is-lesson-nav");
+  lettersLesson.hidden = true;
+  numbersLesson.hidden = true;
+  activityLesson.hidden = true;
+  const alphabetHeader = lettersLesson.querySelector(".lesson-header:not(.lesson-header-words)");
+  const lettersFrame = lettersLesson.querySelector(".letters-frame");
+  const wordsHeader = lettersLesson.querySelector(".lesson-header-words");
+  const wordsFrameEl = lettersLesson.querySelector("#words-frame");
+
+  if (alphabetHeader) alphabetHeader.hidden = false;
+  if (lettersFrame) lettersFrame.hidden = false;
+  if (wordsHeader) wordsHeader.hidden = false;
+  if (wordsFrameEl) wordsFrameEl.hidden = false;
+  if (startPictureGameButton) startPictureGameButton.hidden = false;
+  if (startLetterGameButton) startLetterGameButton.hidden = false;
+  const wordsLabel = wordsHeader?.querySelector(".section-label");
+  const wordsTitle = wordsHeader?.querySelector("h2");
+  if (wordsLabel) wordsLabel.textContent = "Картинки";
+  if (wordsTitle) wordsTitle.textContent = "Нажимай на картинки";
+  inlineGame.hidden = true;
+  showBrowseMode();
+  showNumberBrowseMode();
+}
+
+function renderActivityLesson(moduleId) {
+  if (moduleId === "syllables") {
+    renderSyllableBuilder();
+    return;
+  }
+
+  const data = {
+    words: {
+      label: "Слова",
+      title: "Первые слова",
+      guide: "Слушай слово и выбирай карточку.",
+      items: ["МАМА", "ПАПА", "КОТ", "ДОМ", "СОК", "НОС"],
+    },
+    logic: {
+      label: "Логика",
+      title: "Логика и память",
+      guide: "Найди пару или похожую карточку.",
+      items: ["🔴", "🔵", "🟡", "🟢", "⭐", "💧"],
+    },
+  }[moduleId] || {
+    label: "Задание",
+    title: "Новый остров",
+    guide: "Слушай и выбирай карточку.",
+    items: ["1", "2", "3", "4"],
+  };
+
+  activityLabel.textContent = data.label;
+  activityTitle.textContent = data.title;
+  activityGuideText.textContent = data.guide;
+  activityResult.textContent = "";
+  activityGrid.innerHTML = "";
+
+  data.items.forEach((item) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "activity-choice";
+    button.textContent = item;
+    button.addEventListener("click", () => {
+      activityResult.textContent = `Отлично! ${item}`;
+      setCharacterMood("celebrate");
+      speak(`Отлично! ${item}`);
+    });
+    activityGrid.appendChild(button);
+  });
+}
+
+function renderSyllableBuilder() {
+  const target = ["МА", "МА"];
+  const options = ["МА", "ПА", "ЛА", "СА"];
+  let currentIndex = 0;
+
+  activityLabel.textContent = "Слоги";
+  activityTitle.textContent = "Собери слово";
+  activityGuideText.textContent = "Роби просит собрать слово МАМА. Нажми МА, потом ещё раз МА.";
+  activityResult.textContent = "";
+  activityGrid.innerHTML = `
+    <div class="syllable-goal">
+      <span class="syllable-picture">👩</span>
+      <div>
+        <span class="syllable-goal-label">Собери слово</span>
+        <strong>МАМА</strong>
+      </div>
+    </div>
+    <div class="syllable-slots" aria-label="Собранное слово">
+      ${target.map(() => '<span class="syllable-slot">?</span>').join("")}
+    </div>
+    <div class="syllable-options"></div>
+  `;
+
+  const slots = [...activityGrid.querySelectorAll(".syllable-slot")];
+  const optionsWrap = activityGrid.querySelector(".syllable-options");
+
+  options.forEach((item) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "activity-choice";
+    button.textContent = item;
+    button.addEventListener("click", () => {
+      if (item !== target[currentIndex]) {
+        activityResult.textContent = `Почти. Сейчас нужен слог ${target[currentIndex]}.`;
+        setCharacterMood("thinking");
+        speak(`Почти. Сейчас нужен слог ${target[currentIndex]}.`);
+        return;
+      }
+
+      slots[currentIndex].textContent = item;
+      slots[currentIndex].classList.add("is-filled");
+      currentIndex += 1;
+
+      if (currentIndex === target.length) {
+        activityResult.textContent = "Получилось МАМА!";
+        setCharacterMood("celebrate");
+        speak("Получилось мама!");
+        return;
+      }
+
+      activityResult.textContent = "Отлично. Теперь ещё раз МА.";
+      setCharacterMood("happy");
+      speak("Отлично. Теперь ещё раз ма.");
+    });
+    optionsWrap.appendChild(button);
+  });
+}
+
+function showMapView() {
+  resetLessonView();
+  moduleScreen.hidden = true;
+  scrollSectionIntoView(document.querySelector(".adventure-card"));
+}
+
+function showLessonView(moduleId) {
+  resetLessonView();
+  appShell.classList.add("is-lesson-view");
+  moduleScreen.hidden = false;
+  moduleScreen.classList.add("is-lesson-nav");
+  moduleStartButton.hidden = true;
+  moduleCompleteButton.hidden = true;
+
+  const alphabetHeader = lettersLesson.querySelector(".lesson-header:not(.lesson-header-words)");
+  const lettersFrame = lettersLesson.querySelector(".letters-frame");
+  const wordsHeader = lettersLesson.querySelector(".lesson-header-words");
+  const wordsFrameEl = lettersLesson.querySelector("#words-frame");
+
+  if (moduleId === "letters") {
+    lettersLesson.hidden = false;
+    if (wordsHeader) wordsHeader.hidden = true;
+    if (wordsFrameEl) wordsFrameEl.hidden = true;
+    setGuideText("Нажми любую большую букву. Я скажу её звук и покажу слово.", "lesson");
+    speakScene("lesson-letters", "Ты открыл буквы. Нажми любую большую букву, и я скажу, как она звучит.");
+  } else if (moduleId === "pictures" || moduleId === "animals" || moduleId === "family") {
+    lettersLesson.hidden = false;
+    if (alphabetHeader) alphabetHeader.hidden = true;
+    if (lettersFrame) lettersFrame.hidden = true;
+    if (startLetterGameButton) startLetterGameButton.hidden = true;
+    if (startPictureGameButton) startPictureGameButton.hidden = true;
+    const wordsLabel = wordsHeader?.querySelector(".section-label");
+    const wordsTitle = wordsHeader?.querySelector("h2");
+    if (wordsLabel) wordsLabel.textContent = moduleId === "animals" ? "Животные" : "Картинки";
+    if (wordsTitle) wordsTitle.textContent = moduleId === "animals" ? "Найди животное" : "Найди картинку";
+    showGameMode("pictures");
+    setGuideText("Нажимай на картинки. Я скажу, кого найти.", "lesson");
+    speakScene("lesson-pictures", "Открылись картинки. Нажимай на картинки, и я скажу, кого найти.");
+    buildPictureRound();
+  } else if (moduleId === "numbers" || moduleId === "logic") {
+    if (moduleId === "logic") {
+      activityLesson.hidden = false;
+      renderActivityLesson(moduleId);
+      speakScene("module-logic", "Логика и память. Ищем пары, порядок и отличия.");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      return;
+    }
+    numbersLesson.hidden = false;
+    speakScene("lesson-numbers", "Открылись цифры. Нажми любую цифру, и я скажу, как она называется.");
+  } else if (moduleId === "syllables" || moduleId === "words") {
+    activityLesson.hidden = false;
+    renderActivityLesson(moduleId);
+    speakScene(`module-${moduleId}`, `${moduleTitle.textContent}. ${moduleDescription.textContent}.`);
+  } else if (moduleId === "stories") {
+    openAiDialog();
+  }
+
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function completeActiveModule() {
+  const moduleId = productState.activeModuleId;
+  if (!moduleId || productState.completedModules.includes(moduleId)) return;
+
+  productState.completedModules.push(moduleId);
+  productState.habit = productCore.updateDailyHabit({
+    ...productState.habit,
+    currentDate: todayKey,
+  });
+  saveProductState();
+  renderProductShell();
+  openModule(moduleId);
+  const reward = productCore.getRewardForProgress({
+    completedModules: productState.completedModules.length,
+    streak: productState.habit.streak,
+  });
+  adventureStatus.textContent = `Урок пройден! Награда: ${reward.title}.`;
+  speakScene("reward-complete", `Урок пройден! Ты получил награду: ${reward.title}.`);
+}
+
+function openOnboardingDialog() {
+  selectedCompanionId = productState.companionId;
+  parentEmailInput.value = productState.parent.email;
+  onboardingChildNameInput.value = productState.profile.childName === "Ребёнок" ? "" : productState.profile.childName;
+  onboardingChildAgeInput.value = String(productState.profile.age);
+  learningGoalInput.value = productState.learningGoal;
+  onboardingInterestsInput.value = productState.profile.interests.join(", ");
+  setCompanionSelection(onboardingCompanionPicker, selectedCompanionId);
+  onboardingDialog.showModal();
+}
+
+function openProfileDialog() {
+  selectedCompanionId = productState.companionId;
+  childNameInput.value = productState.profile.childName === "Ребёнок" ? "" : productState.profile.childName;
+  childAgeInput.value = String(productState.profile.age);
+  childInterestsInput.value = productState.profile.interests.join(", ");
+  setCompanionSelection(profileCompanionPicker, selectedCompanionId);
+  profileDialog.showModal();
+}
+
+function maybeShowProfilePrompt() {
+  if (productState.profilePromptShown || learnedLetters.size < 2) return;
+  productState.profilePromptShown = true;
+  saveProductState();
+  adventureStatus.textContent = "Можно сохранить прогресс и подобрать задания по возрасту.";
+  openProfileDialog();
+}
+
+function countDailySession(label) {
+  const access = getCurrentAccess();
+  if (!access.canStartSession) {
+    adventureStatus.textContent = "Дневной лимит занятий закончился. В Premium он будет безлимитным.";
+    speak("Сегодняшние бесплатные занятия закончились. Можно повторять уже открытое.");
+    return false;
+  }
+
+  productState.daily.sessionsUsed += 1;
+  saveProductState();
+  renderProductShell();
+  adventureStatus.textContent = `Открываем ${label}.`;
+  return true;
+}
+
+const storyBuilderGroups = [
+  {
+    key: "hero",
+    title: "Герой",
+    options: [
+      ["lion", "Львёнок"],
+      ["dragon", "Дракон"],
+      ["robot", "Робот"],
+      ["princess", "Принцесса"],
+      ["dino", "Дино"],
+    ],
+  },
+  {
+    key: "place",
+    title: "Место",
+    options: [
+      ["forest", "Лес"],
+      ["space", "Космос"],
+      ["castle", "Замок"],
+      ["sea", "Море"],
+      ["city", "Город"],
+    ],
+  },
+  {
+    key: "mood",
+    title: "Настроение",
+    options: [
+      ["funny", "Весело"],
+      ["calm", "Спокойно"],
+      ["brave", "Смело"],
+      ["kind", "Добро"],
+    ],
+  },
+  {
+    key: "lesson",
+    title: "Чему учимся",
+    options: [
+      ["letter", "Буква"],
+      ["number", "Цифра"],
+      ["kindness", "Доброта"],
+      ["memory", "Память"],
+    ],
+  },
+];
+
+function renderStoryBuilder() {
+  storyBuilder.innerHTML = "";
+
+  storyBuilderGroups.forEach((group) => {
+    const section = document.createElement("div");
+    section.className = "builder-group";
+
+    const title = document.createElement("div");
+    title.className = "builder-title";
+    title.textContent = group.title;
+    section.appendChild(title);
+
+    const options = document.createElement("div");
+    options.className = "builder-options";
+
+    group.options.forEach(([value, label]) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "builder-choice";
+      button.textContent = label;
+      button.classList.toggle("is-selected", productState.storyChoice[group.key] === value);
+
+      button.addEventListener("click", () => {
+        productState.storyChoice[group.key] = value;
+        saveProductState();
+        renderStoryBuilder();
+      });
+
+      options.appendChild(button);
+    });
+
+    section.appendChild(options);
+    storyBuilder.appendChild(section);
+  });
+}
+
+function buildMockStory(request) {
+  const heroNames = {
+    lion: "львёнок",
+    dragon: "дракончик",
+    robot: "робот",
+    princess: "принцесса",
+    dino: "динозаврик",
+  };
+  const placeNames = {
+    forest: "в лесу",
+    space: "в космосе",
+    castle: "в замке",
+    sea: "у моря",
+    city: "в городе",
+  };
+  const lessonNames = {
+    letter: "нашёл букву и произнёс её вслух",
+    number: "посчитал звёздочки",
+    kindness: "помог другу",
+    memory: "запомнил волшебную картинку",
+  };
+
+  return `${request.childName}, ${heroNames[request.hero]} ${placeNames[request.place]} ${lessonNames[request.lesson]}. Потом он улыбнулся и сказал: “Я могу учиться играя!”`;
+}
+
+function tellStory(story) {
+  if (!story) return;
+  currentStoryText = story;
+  storyOutput.textContent = story;
+  setCharacterMood("happy");
+  window.lumi3d?.setReaction("Слушай сказку", 1800);
+  speak(story);
+}
+
+function openAiDialog() {
+  renderStoryBuilder();
+  storyOutput.textContent = "Выбери героя, место и настроение. Барри расскажет сказку вслух.";
+  aiDialog.showModal();
+}
 
 function updateFlowers() {
   const target = learnedLetters.size === 0
@@ -330,6 +1001,10 @@ function buildAnimalPromptPath(word) {
   return `assets/audio/animal-prompts/${encodeURIComponent(word.toLowerCase())}.mp3`;
 }
 
+function buildSceneAudioPath(key) {
+  return `assets/audio/scenes/${key}.mp3`;
+}
+
 function playAudio(src, rate, onEnded) {
   if (!src) {
     if (onEnded) onEnded();
@@ -368,6 +1043,14 @@ function speak(text, phraseKey = null) {
   const src = phraseKey ? phraseAudio[phraseKey] : null;
   lastQueueSrcs = src ? [src] : [];
   if (src) playAudio(src);
+}
+
+function speakScene(key, text) {
+  lastPrompt = text;
+  setBubble(text);
+  const src = buildSceneAudioPath(key);
+  lastQueueSrcs = [src];
+  playAudio(src);
 }
 
 function cancelSpeechQueue() {
@@ -528,6 +1211,8 @@ function updateProgress() {
 
   updateFlowers();
   saveProgress();
+  renderProductShell();
+  maybeShowProfilePrompt();
 }
 
 function createLetterCard(item) {
@@ -764,7 +1449,8 @@ startButton.addEventListener("click", () => {
   window.lumi3d?.nudge();
   setGuideText("Нажми на любую большую букву. Я буду объяснять.");
   speak("Привет! Я твой львёнок. Нажимай на буквы, и я всё расскажу!", "intro");
-  scrollSectionIntoView(document.querySelector(".lesson-card"));
+  lettersLesson.hidden = false;
+  scrollSectionIntoView(lettersLesson);
 });
 
 alphabetButton.addEventListener("click", () => {
@@ -894,6 +1580,119 @@ resetProgressButton.addEventListener("click", () => {
   showBrowseMode();
   setGuideText("Все звёздочки очищены. Нажми на букву и начни сначала.");
   speak("Я очистил все звёздочки. Давай начнём сначала.", "resetProgress");
+});
+
+parentLoginButton.addEventListener("click", openOnboardingDialog);
+bindCompanionPicker(onboardingCompanionPicker);
+bindCompanionPicker(profileCompanionPicker);
+
+googleLoginButton.addEventListener("click", () => {
+  productState.parent.authMethod = "google-demo";
+  parentEmailInput.value = productState.parent.email || "google-demo@bukvik.local";
+  adventureStatus.textContent = "Google-вход пока в demo mode. Реальный Supabase подключим следующим этапом.";
+});
+
+onboardingForm.addEventListener("submit", (event) => {
+  event.preventDefault();
+  productState.parent = {
+    email: parentEmailInput.value.trim(),
+    authMethod: productState.parent.authMethod === "google-demo" ? "google-demo" : "email-demo",
+    role: productState.parent.role || "owner",
+  };
+  productState.profile = productCore.normalizeProfile({
+    childName: onboardingChildNameInput.value,
+    age: onboardingChildAgeInput.value,
+    interests: onboardingInterestsInput.value,
+  });
+  productState.companionId = productCore.normalizeCompanion(selectedCompanionId).id;
+  productState.learningGoal = learningGoalInput.value;
+  productState.onboardingComplete = true;
+  productState.profilePromptShown = true;
+  saveProductState();
+  renderProductShell();
+  renderNumbers();
+  onboardingDialog.close();
+  adventureStatus.textContent = "Маршрут подобран. Начни с первого острова.";
+  const companion = productCore.normalizeCompanion(productState.companionId);
+  speak(`${productState.profile.childName}, ${companion.name} подготовил приключение для тебя.`);
+});
+
+editProfileButton.addEventListener("click", openProfileDialog);
+
+closeProfileDialogButton.addEventListener("click", () => {
+  profileDialog.close();
+});
+
+skipProfileButton.addEventListener("click", () => {
+  productState.profilePromptShown = true;
+  saveProductState();
+  profileDialog.close();
+});
+
+profileForm.addEventListener("submit", (event) => {
+  event.preventDefault();
+  productState.profile = productCore.normalizeProfile({
+    childName: childNameInput.value,
+    age: childAgeInput.value,
+    interests: childInterestsInput.value,
+  });
+  productState.companionId = productCore.normalizeCompanion(selectedCompanionId).id;
+  productState.profilePromptShown = true;
+  saveProductState();
+  renderProductShell();
+  renderNumbers();
+  profileDialog.close();
+  adventureStatus.textContent = "Мир настроен под возраст и интересы.";
+  const companion = productCore.normalizeCompanion(productState.companionId);
+  speak(`${productState.profile.childName}, теперь с тобой ${companion.name}.`);
+});
+
+closeModuleButton.addEventListener("click", () => {
+  showMapView();
+});
+
+moduleStartButton.addEventListener("click", () => {
+  const moduleId = productState.activeModuleId;
+  if (!countDailySession(moduleTitle.textContent)) return;
+  showLessonView(moduleId);
+});
+
+moduleCompleteButton.addEventListener("click", completeActiveModule);
+
+adventureMap.addEventListener("click", (event) => {
+  const island = event.target.closest(".island-card");
+  if (!island) return;
+
+  openModule(island.dataset.island);
+});
+
+closeAiDialogButton.addEventListener("click", () => {
+  aiDialog.close();
+});
+
+generateStoryButton.addEventListener("click", () => {
+  const access = getCurrentAccess();
+  if (!access.canGenerateAi) {
+    storyOutput.textContent = "Дневной лимит сказок закончился. В Premium сказки будут безлимитными.";
+    return;
+  }
+
+  const request = productCore.buildAiStoryRequest({
+    ...productState.profile,
+    ...productState.storyChoice,
+  });
+  productState.daily.aiGenerationsUsed += 1;
+  saveProductState();
+  renderProductShell();
+  tellStory(buildMockStory(request));
+});
+
+repeatStoryButton.addEventListener("click", () => {
+  if (!currentStoryText) {
+    speak("Сначала выбери сказку.");
+    return;
+  }
+  tellStory(currentStoryText);
 });
 
 // ── Математика: сложение до 10 ──
@@ -1065,8 +1864,9 @@ function speakNumber(n) {
 
 function renderNumbers() {
   const grid = document.getElementById("numbers-grid");
+  const maxNumber = getMaxNumberForAge();
   grid.innerHTML = "";
-  for (let i = 0; i <= 100; i++) {
+  for (let i = 0; i <= maxNumber; i++) {
     const btn = document.createElement("button");
     btn.type = "button";
     btn.className = "number-card";
@@ -1099,8 +1899,9 @@ function showNumberGameMode() {
 
 function buildNumberRound() {
   if (!numberGameMode) return;
-  const answer = Math.floor(Math.random() * 101);
-  const all = Array.from({ length: 101 }, (_, i) => i);
+  const maxNumber = getMaxNumberForAge();
+  const answer = Math.floor(Math.random() * (maxNumber + 1));
+  const all = Array.from({ length: maxNumber + 1 }, (_, i) => i);
   const distractors = shuffle(all.filter((n) => n !== answer)).slice(0, 3);
   const options = shuffle([answer, ...distractors]);
 
@@ -1184,6 +1985,9 @@ updateProgress();
 setBubble("Нажми кнопку начать");
 setGuideText("Нажми на букву. Я скажу, как она звучит.");
 window.lumi3d?.moveHome();
+if (!productState.onboardingComplete) {
+  window.setTimeout(openOnboardingDialog, 500);
+}
 
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {
