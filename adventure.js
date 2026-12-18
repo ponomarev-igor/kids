@@ -34,6 +34,7 @@ const portraitPhone = matchMedia('(pointer: coarse) and (max-width: 600px) and (
 const mobileStage = matchMedia('(pointer: coarse) and (max-height: 600px) and (orientation: landscape)');
 let stickPointer=null, stickAxis=0, stickOrigin=null, rotateBlocked=false, touchJump=false;
 let coach=null, coachStep=-1;
+const PRACTICE_EDGE=354;
 function resetStick(){
  const id=stickPointer;stickPointer=null;stickAxis=0;stickOrigin=null;
  stick.style.setProperty('--stick-x','0px');stick.style.setProperty('--stick-y','0px');
@@ -115,16 +116,17 @@ function show(next){
  updateCoach();
 }
 const coachCopy=[
- ['↔','Двигай джойстик','Потяни большим пальцем вправо'],
+ ['↔','Двигай джойстик','Потяни большим пальцем в сторону'],
  ['↑','Прыгни','Нажми жёлтую стрелку справа'],
- ['☄','Кинь искру','Ткни фиолетовую кнопку'],
+ ['☄','Кинь искру','Нажми фиолетовую кнопку — ворота откроются'],
  ['✓','Теперь вперёд!','До флажка ты уже умеешь добраться']
 ];
 function updateCoach(){
- if(coach&&!coach.walked&&Math.abs(P.x-coach.start)>=25){coach.walked=true;}
+ if(coach&&!coach.walked&&Math.abs(P.x-coach.start)>=25){coach.walked=true;P.jbuf=0;}
  if(coach&&coach.until!==null&&clock>coach.until)coach=null;
  const step=scene==='play'&&mobileStage.matches&&!rotateBlocked&&coach?(coach.until!==null?3:!coach.walked?0:!coach.jumped?1:2):-1;
  if(step!==coachStep){
+  if(step===2){charge=Math.max(1,charge);fireTime=Math.min(fireTime,clock-.25);updateHud();}
   coachStep=step;$('mobileCoach').hidden=step<0;$('coachSkip').hidden=step===3;
   $('stick').classList.toggle('coached',step===0);$('jump').classList.toggle('coached',step===1);$('spark').classList.toggle('coached',step===2);
   if(step>=0){const [icon,title,hint]=coachCopy[step];$('coachIcon').textContent=icon;$('coachTitle').textContent=title;$('coachHint').textContent=hint;}
@@ -242,7 +244,7 @@ function fire(){
  if(rotateBlocked)return;
  if(scene!=='play'||saved.gentle||clock<fireTime+.24)return;
  if(charge<=0){fireTime=clock;feedback(P.x+P.dir*21,P.y-24,'#a6c4c2',3);note('🔮 → ☄','Подбери светящуюся ягоду',null,1.8);lessonUI();return;}
- if(coach)coach.threw=true;
+ if(coach&&coachStep===2)coach.threw=true;
  fireTime=clock;charge--;shots.push({x:P.x+P.dir*18,y:P.y-25,v:P.dir*545,until:clock+.94});feedback(P.x+P.dir*22,P.y-24,'#ffd58d',4);updateHud();
 }
 function moveShots(dt){
@@ -336,7 +338,7 @@ function update(dt,paintUI=true){
  P.coyote=P.ground>=0?(mobile?.14:.105):Math.max(0,P.coyote-dt);P.inv=Math.max(0,P.inv-dt);
  if(P.ground>=level.platforms.length){const a=prevSolid[P.ground],b=current[P.ground];if(a&&b){P.x+=b[0]-a[0];P.y+=b[1]-a[1];}}
  const playerAxis=(right?1:0)-(left?1:0)||stickAxis;
- let direction=Math.sign(playerAxis) || (!right&&!left&&stickPointer===null&&(saved.gentle?(focusLesson<0&&clock>=doorWait):saved.auto&&autoRight())?1:0);
+ let direction=Math.sign(playerAxis) || (!right&&!left&&stickPointer===null&&(saved.gentle?(focusLesson<0&&clock>=doorWait):saved.auto&&!coach&&autoRight())?1:0);
  if(saved.gentle && !room && !guided && P.ground>=0){
   const nearby=PASSES[index].findIndex(([x,y])=>Math.abs(x-P.x)<24&&Math.abs(y-P.y)<14);
   if(nearby>=0&&direction>=0&&focusLesson<0){
@@ -363,14 +365,14 @@ function update(dt,paintUI=true){
  let launched=false;
  if(P.jbuf>0&&P.coyote>0&&(!saved.gentle||room)){
    const onBubble=!saved.gentle&&courseKit().objects.some(o=>o.kind==='wave'&&Math.abs(o.x-P.x)<26&&Math.abs(P.y-o.y)<5);
-   launched=true;if(coach)coach.jumped=true;P.vy=onBubble?-652:-515;P.ground=-1;P.coyote=0;P.jbuf=0;
+   launched=true;if(coach&&coachStep===1)coach.jumped=true;P.vy=onBubble?-652:-515;P.ground=-1;P.coyote=0;P.jbuf=0;
    feedback(P.x,P.y,onBubble?'#8dfeef':'#f0d8a0',onBubble?12:4);
  }
  // Touch taps still clear a low obstacle; holding keeps the higher jump for gaps.
  const shortJump=touchJump&&mobile?-395:-208;
  if(!jump&&(prevJump||(launched&&touchJump))&&P.vy<shortJump)P.vy=shortJump;
  P.x=clamp(P.x+P.vx*dt,W,level.width-W);
- if(coach&&coach.until===null&&mobile&&P.x>354){P.x=354;P.vx=Math.min(0,P.vx);}
+ if(coach&&coach.until===null&&mobile&&P.x>PRACTICE_EDGE){P.x=PRACTICE_EDGE;P.vx=Math.min(0,P.vx);}
  // Solid sides on walking surfaces; one-way ledges can be jumped through from below.
  for(const [x,y,w,h,kind] of current){
    if(kind!=='ground'&&kind!=='wall')continue;
@@ -660,6 +662,14 @@ function drawCourseKit(){
 function stageDecor(){
  const a=window.BukvikArt||{};
  drawCourseKit();
+ if(coach&&coach.until===null&&mobileStage.matches){
+  const x=PRACTICE_EDGE+W+2, y=468;
+  shape(x-8,y-163,17,163,8,'#284d49','#ffe19a',3);
+  for(let j=0;j<5;j++)shape(x-6,y-144+j*27,13,7,3,'#e9b972');
+  shape(x-20,y-132,41,37,10,'#273f3c','#ffebae',2);
+  ctx.fillStyle='#fff4bf';ctx.font='900 21px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';
+  ctx.fillText(coachCopy[Math.max(0,Math.min(2,coachStep))][0],x,y-113);
+ }
  const entry=roomEntry();
  if(!room&&entry){
   const [x,y]=entry.door;

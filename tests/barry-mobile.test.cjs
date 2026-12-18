@@ -28,3 +28,17 @@ test('short screens zoom in with painting resolution capped while desktop retain
  const d=makeHarness('?qa=1',new Map(),[1024,540]);const ds=d.boot().snapshot();
  assert.equal(ds.scale,1);assert.equal(ds.camY,0);
 });
+test('early jump and spark do not bypass their prompts',()=>{
+ const {h,q}=phone();h.event('#play','click');q.step(6);
+ h.event('#spark','pointerdown',{pointerId:13});
+ h.event('#jump','pointerdown',{pointerId:12});q.step(2);
+ h.event('#jump','pointerup',{pointerId:12});q.step(120);
+ assert.equal(q.snapshot().coach,0);
+ h.event('#stick','pointerdown',{pointerId:11,clientX:430,clientY:102.5});q.step(24);
+ assert.equal(q.snapshot().coach,1);assert.notEqual(q.snapshot().saved.mobileTutorial,true);
+ h.event('#spark','pointerdown',{pointerId:13});
+ h.event('#jump','pointerdown',{pointerId:12});q.step(4);h.event('#jump','pointerup',{pointerId:12});
+ assert.equal(q.snapshot().coach,2);assert.ok(q.snapshot().charge>=1);
+ h.event('#spark','pointerdown',{pointerId:13});q.step(2);
+ assert.equal(q.snapshot().coach,3);assert.equal(q.snapshot().saved.mobileTutorial,true);
+});

@@ -189,3 +189,7 @@ body.gentle .controls .spark{display:none}
  .card.intro .introLinks{grid-column:2;grid-row:3;justify-content:flex-start}
  .card.intro .introLinks .menuVoice{margin-top:3px;min-height:40px}
 }
+@media(pointer:coarse) and (orientation:landscape) and (max-height:600px) and (prefers-reduced-motion:no-preference){
+ .stick.coached:not(.active) .stickDisc i{animation:coach-motion 1.15s ease-in-out infinite}
+ @keyframes coach-motion{0%,12%,100%{transform:translateX(0)} 48%,65%{transform:translateX(14px)}}
+}
