@@ -113,7 +113,7 @@ function foliage(ctx,w,h,cam,c,seed,y){
 }
 function bg(ctx,w,h,s={}){
   // World-independent far layers, optional for the game renderer. Coordinates are screen pixels.
-  const {camX=0,time=0}=s, z=getZone(s.zone), c=colors[z];
+  const {camX=0,time=0,lite=false}=s, z=getZone(s.zone), c=colors[z];
   ctx.save();
   const sky=ctx.createLinearGradient(0,0,0,h);
   sky.addColorStop(0,c[0]);sky.addColorStop(.6,c[1]);sky.addColorStop(1,c[3]);ctx.fillStyle=sky;ctx.fillRect(0,0,w,h);
@@ -122,7 +122,7 @@ function bg(ctx,w,h,s={}){
   halo.addColorStop(0,'rgba(255,246,198,.54)');halo.addColorStop(1,'rgba(255,226,159,0)');
   ell(ctx,sunX,sunY,sunR*2.25,sunR*2.25,halo);
   ell(ctx,sunX,sunY,sunR*.72,sunR*.72,c[2]);
-  for(let j=0;j<9;j++){const u=j*177-camX*.07-time*1.1;cloud(ctx,((u%(w+360))+(w+360))%(w+360)-180,h*(.16+.18*rand(j)),17+rand(j*3+5)*17,c[3],.27+rand(j*3+17)*.24);}
+  for(let j=0;j<(lite?4:9);j++){const u=j*177-camX*.07-time*1.1;cloud(ctx,((u%(w+360))+(w+360))%(w+360)-180,h*(.16+.18*rand(j)),17+rand(j*3+5)*17,c[3],.27+rand(j*3+17)*.24);}
   hill(ctx,w,h,h*.58,camX,.12,c[4],h*.084,1.47);
   // In the tower zone a ruined silhouette gives the route a visual destination.
   if(z==='tower'){
@@ -132,10 +132,10 @@ function bg(ctx,w,h,s={}){
     ctx.fillStyle=c[2];ctx.fillRect(tx-2,ty-119,4,9);
   }
   hill(ctx,w,h,h*.69,camX,.21,c[5],h*.053,3.53);
-  foliage(ctx,w,h,camX,c[5],z.length,h*.73);
+  if(!lite)foliage(ctx,w,h,camX,c[5],z.length,h*.73);
   ctx.globalAlpha=.52;hill(ctx,w,h,h*.83,camX,.36,c[6],h*.052,5.28);
   ctx.globalAlpha=1;
-  for(let j=0;j<25;j++){
+  for(let j=0;j<(lite?8:25);j++){
     const x=w*((rand(j+99)+time*.0025+rand(j+45)*.03*Math.sin(time+j)+camX/w*.009)%1);
     const y=h*(.32+rand(j+19)*.64)+Math.sin(time*1.05+j*.44)*4;
     ctx.globalAlpha=.16+(.5+.5*Math.sin(time*2.1+j))* .35;

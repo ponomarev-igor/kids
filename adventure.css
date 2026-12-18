@@ -157,3 +157,35 @@ body.gentle .controls .spark{display:none}
  #island .islandWords p{font-size:11px;line-height:1.15}
  #island .islandWords small{font-size:9px}
 }
+
+/* Mobile play leaves a clear strip through the platforming view. */
+.mobileCoach{display:none}
+@media(pointer:coarse) and (orientation:landscape) and (max-height:600px){
+ #game,.controls .touch,.controls .stick{touch-action:none;user-select:none;-webkit-user-select:none}
+ .hud{inset:var(--safe-top) auto auto var(--safe-left);gap:4px}
+ .hud>div{padding:4px 7px;box-shadow:none;border-radius:8px;background:#122f32db}
+ .hud strong{max-width:23vw;font-size:12px;line-height:1.1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ .hud #chapter{display:none}
+ .hud .counts{padding:3px 6px;font-size:11px;min-width:0}
+ .hud .counts span{padding:0 3px}
+ .cue{z-index:2;top:calc(var(--safe-top) + 29px);left:var(--safe-left);right:auto;bottom:auto;transform:none;max-width:min(33vw,220px);padding:4px 7px;box-shadow:none;pointer-events:none;border-radius:8px;font-size:12px}
+ .cue small{font-size:10px;line-height:1.15}
+ .cue button{pointer-events:auto;min-width:36px;min-height:34px}
+ .answerRail{z-index:3;top:calc(var(--safe-top) + 34px);right:var(--safe-right);left:auto;bottom:auto;transform:none;padding:3px;gap:4px;border-radius:9px;box-shadow:none;margin-top:17px}
+ .answerRail button{min-width:44px;min-height:44px;font-size:22px}
+ .doorButton,.doorButton:has(~.answerRail:not([hidden])){left:auto;right:var(--safe-right);bottom:auto;top:calc(var(--safe-top) + 53px);transform:none;min-height:44px;padding:0 8px;max-width:34vw;white-space:normal;box-shadow:none;border-radius:10px}
+ .doorButton:has(~.answerRail:not([hidden])){right:calc(var(--safe-right) + 148px);top:calc(var(--safe-top) + 53px);max-width:28vw}
+ .doorButton span{font-size:11px}
+ .mobileCoach{display:grid;grid-template-columns:29px minmax(0,1fr) 44px;align-items:center;gap:5px;position:absolute;z-index:3;top:calc(var(--safe-top) + 30px);left:var(--safe-left);width:clamp(178px,33vw,233px);padding:3px 3px 3px 6px;border:1px solid #cceba3;border-radius:10px;background:#173636ee;color:#fff7c4;pointer-events:none}
+ .mobileCoach b,.mobileCoach small{display:block;line-height:1.1}
+ .mobileCoach b{font-size:13px}.mobileCoach small{font-size:10px;margin-top:3px;color:#e9f6d7}
+ #coachIcon{display:grid;place-items:center;background:#314f3c;border-radius:9px;font-size:20px;min-height:29px}
+ #coachSkip{pointer-events:auto;width:44px;height:44px;border:0;border-radius:9px;color:#f8efd0;background:#29453e;font-size:22px}
+ .controls .stick.coached .stickDisc,.controls .touch.coached{outline:3px solid #fff0a5;outline-offset:2px}
+ .controls .touch{touch-action:none}
+}
+.introLinks{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
+@media(pointer:coarse) and (orientation:landscape) and (max-height:600px){
+ .card.intro .introLinks{grid-column:2;grid-row:3;justify-content:flex-start}
+ .card.intro .introLinks .menuVoice{margin-top:3px;min-height:40px}
+}
