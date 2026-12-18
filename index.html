@@ -1,419 +1,62 @@
-<!DOCTYPE html>
-<html lang="ru">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta http-equiv="X-UA-Compatible" content="IE=edge">
-  <meta name="theme-color" content="#9ee6ff">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="default">
-  <meta name="apple-mobile-web-app-title" content="Буквик">
-  <title>Буквик</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
-  <link rel="manifest" href="manifest.webmanifest">
-  <link rel="apple-touch-icon" href="assets/images/animal-lion.png">
-  <link rel="stylesheet" href="styles.css?v=deploy-ready-1">
-  <script type="module" src="assets/model-viewer.min.js"></script>
-</head>
-<body>
-  <main class="app-shell">
-    <section class="hero-card" id="legacy-hero" hidden>
-      <div class="hero-copy">
-        <p class="eyebrow">Слушай и нажимай</p>
-        <h1>Буквик и весёлый алфавит</h1>
-        <p class="hero-text">
-          Львёнок сам подскажет, что нажимать. Ребёнку не нужно читать задания.
-        </p>
-        <div class="hero-actions">
-          <button class="primary-button" id="start-button" type="button">▶ Начать</button>
-          <button class="secondary-button" id="alphabet-button" type="button">🔤 Алфавит</button>
-          <button class="secondary-button" id="repeat-button" type="button">🔊 Повтори</button>
-          <span class="hero-hint">Туня говорит вслух</span>
-        </div>
-        <div class="speed-panel" aria-label="Скорость голоса">
-          <span class="speed-label">Скорость</span>
-          <button class="speed-button" data-speed="0.75" type="button">Медленно</button>
-          <button class="speed-button is-active" data-speed="1.0" type="button">Обычно</button>
-          <button class="speed-button" data-speed="1.3" type="button">Быстрее</button>
-        </div>
-      </div>
-
-      <div class="character-stage" aria-hidden="true">
-        <div class="spark spark-left"></div>
-        <div class="spark spark-right"></div>
-        <div class="character-3d-wrap">
-          <div class="character-3d-stage" id="character-3d-stage"></div>
-          <div class="stage-shadow"></div>
-        </div>
-        <div class="flower-meadow" id="flower-meadow"></div>
-        <div class="speech-bubble" id="speech-bubble">Привет! Давай учить буквы!</div>
-      </div>
-    </section>
-
-    <section class="profile-card" aria-label="Профиль ребёнка">
-      <div>
-        <p class="section-label">Профиль</p>
-        <h2 id="profile-title">Маленький герой</h2>
-        <p class="profile-summary" id="profile-summary">Возраст и интересы подберут задания.</p>
-      </div>
-      <div class="profile-actions">
-        <button class="secondary-button" id="parent-login-button" type="button">Вход для родителя</button>
-        <button class="secondary-button" id="edit-profile-button" type="button">Профиль</button>
-      </div>
-      <div class="reward-shelf" id="reward-shelf">🦁 Наклейка Барри</div>
-    </section>
-
-    <section class="adventure-card" aria-label="Карта приключений">
-      <div class="adventure-heading">
-        <div>
-          <p class="section-label">Карта</p>
-          <h2>Острова Буквика</h2>
-        </div>
-        <div class="daily-pass" id="daily-pass">Сегодня доступно: 3 занятия</div>
-      </div>
-      <div class="adventure-map" id="adventure-map">
-        <div class="map-cloud map-cloud--one"></div>
-        <div class="map-cloud map-cloud--two"></div>
-        <div class="map-sun"></div>
-        <svg class="map-route" viewBox="0 0 320 680" aria-hidden="true">
-          <path d="M94 94 C235 125 244 220 140 268 C45 313 70 404 210 438 C288 459 242 578 103 610" />
-        </svg>
-        <button class="island-card island-card--active" type="button" data-island="letters">
-          <span class="island-emoji">🔤</span>
-          <span class="island-title">Остров букв</span>
-          <span class="island-note">Буквы, звуки, картинки</span>
-        </button>
-        <button class="island-card island-card--active" type="button" data-island="numbers">
-          <span class="island-emoji">🔢</span>
-          <span class="island-title">Остров цифр</span>
-          <span class="island-note">Числа и простой счёт</span>
-        </button>
-        <button class="island-card island-card--ai" type="button" data-island="stories">
-          <span class="island-emoji">📖</span>
-          <span class="island-title">Сказочная мастерская</span>
-          <span class="island-note">AI-сказки из кнопок</span>
-        </button>
-        <button class="island-card island-card--soon" type="button" data-island="creative">
-          <span class="island-emoji">🎨</span>
-          <span class="island-title">Творчество</span>
-          <span class="island-note">Скоро: задания и раскраски</span>
-        </button>
-        <button class="island-card island-card--soon" type="button" data-island="cartoons">
-          <span class="island-emoji">🎬</span>
-          <span class="island-title">Мультики</span>
-          <span class="island-note">Скоро: обучающие истории</span>
-        </button>
-      </div>
-      <p class="adventure-status" id="adventure-status">Начни с острова букв или цифр.</p>
-    </section>
-
-    <section class="module-screen" id="module-screen" hidden>
-      <div class="module-topbar">
-        <button class="secondary-button" id="close-module-button" type="button">← Карта</button>
-        <div class="module-badge" id="module-status-badge">Текущий урок</div>
-      </div>
-      <div class="module-hero">
-        <div class="module-emoji" id="module-emoji">🔤</div>
-        <div>
-          <p class="section-label">Урок</p>
-          <h2 id="module-title">Остров букв</h2>
-          <p class="module-description" id="module-description">Начни первое задание.</p>
-        </div>
-      </div>
-      <div class="module-task-card">
-        <strong id="module-target">Открыть 5 букв</strong>
-        <p id="module-helper">Барри будет говорить задания вслух.</p>
-      </div>
-      <div class="dialog-actions">
-        <button class="primary-button" id="module-start-button" type="button">▶ Начать задание</button>
-        <button class="secondary-button" id="module-complete-button" type="button">✓ Завершить урок</button>
-      </div>
-    </section>
-
-    <section class="progress-card" id="legacy-progress" hidden>
-      <div class="progress-heading">
-        <div>
-          <p class="section-label">Звёздочки</p>
-          <strong id="progress-text">0 звёздочек</strong>
-        </div>
-        <button class="secondary-button progress-reset-button" id="reset-progress-button" type="button">Сбросить</button>
-      </div>
-      <div class="progress-track" aria-hidden="true">
-        <div class="progress-fill" id="progress-fill"></div>
-      </div>
-      <div class="stars" id="stars" aria-label="Собранные звёздочки"></div>
-      <p class="progress-note" id="progress-note">Прогресс сохраняется на этом устройстве</p>
-    </section>
-
-    <section class="lesson-card" id="letters-lesson" hidden>
-      <div class="guide-panel">
-        <div class="guide-copy">
-          <p class="guide-text" id="guide-text">Нажми на букву. Я скажу, как она звучит.</p>
-        </div>
-      </div>
-
-      <div class="lesson-header">
-        <div>
-          <p class="section-label">Алфавит</p>
-          <h2 class="alphabet-title">Буквы</h2>
-        </div>
-        <div class="lesson-actions">
-          <button class="secondary-button" id="shuffle-button" type="button">↻ Буквы</button>
-          <button class="secondary-button" id="reset-order-button" type="button">⟲ Сначала</button>
-          <button class="secondary-button" id="prev-page-button" type="button">← Назад</button>
-          <span class="page-indicator" id="page-indicator">1 / 5</span>
-          <button class="secondary-button" id="next-page-button" type="button">Вперёд →</button>
-        </div>
-      </div>
-
-      <div class="letters-frame">
-        <div class="letters-grid" id="letters-grid"></div>
-      </div>
-
-      <!-- Картинки + игры -->
-      <div class="lesson-header lesson-header-words">
-        <div>
-          <p class="section-label">Картинки</p>
-          <h2>Нажимай на картинки</h2>
-        </div>
-        <div class="game-switcher">
-          <button class="game-big-button game-big-button--picture" id="start-picture-game" type="button">
-            <span class="game-big-emoji">🖼️</span>
-            <span class="game-big-label">Найди картинку!</span>
-          </button>
-          <button class="game-big-button game-big-button--letter" id="start-letter-game" type="button">
-            <span class="game-big-emoji">🔤</span>
-            <span class="game-big-label">Найди букву!</span>
-          </button>
-        </div>
-      </div>
-
-      <!-- Режим просмотра -->
-      <div class="words-frame" id="words-frame">
-        <div class="words-grid" id="words-grid"></div>
-      </div>
-
-      <!-- Режим игры -->
-      <div class="inline-game" id="inline-game" hidden>
-        <div class="guide-panel guide-panel-game">
-          <div class="guide-copy">
-            <p class="guide-text" id="game-guide-text">Слушай, что ищем.</p>
-          </div>
-        </div>
-        <p class="game-task" id="game-task">Нажми «Игра», чтобы начать</p>
-        <div class="game-options" id="game-options"></div>
-        <p class="game-result" id="game-result" aria-live="polite"></p>
-        <div class="game-controls">
-          <button class="secondary-button" id="repeat-game-button" type="button">🔊 Повтори</button>
-          <button class="secondary-button stop-button" id="stop-game-button" type="button">⬅ Назад к буквам</button>
-        </div>
-      </div>
-    </section>
-
-    <section class="lesson-card numbers-section-card" id="numbers-lesson" hidden>
-      <div class="lesson-header">
-        <div>
-          <p class="section-label">Цифры</p>
-          <h2 class="alphabet-title">Числа от 0 до 100</h2>
-        </div>
-        <div class="game-switcher">
-          <button class="game-big-button game-big-button--number" id="start-number-game" type="button">
-            <span class="game-big-emoji">🔢</span>
-            <span class="game-big-label">Найди цифру!</span>
-          </button>
-          <button class="game-big-button game-big-button--math" id="start-math-game" type="button">
-            <span class="game-big-emoji">➕</span>
-            <span class="game-big-label">Считай!</span>
-          </button>
-        </div>
-      </div>
-
-      <div class="guide-panel">
-        <div class="guide-copy">
-          <p class="guide-text" id="number-guide-text">Нажми на цифру. Я скажу, как она называется.</p>
-        </div>
-      </div>
-
-      <div class="numbers-frame" id="numbers-frame">
-        <div class="numbers-grid" id="numbers-grid"></div>
-      </div>
-
-      <div class="inline-game" id="math-game" hidden>
-        <div class="guide-panel guide-panel-game">
-          <div class="guide-copy">
-            <p class="guide-text" id="math-game-guide-text">Слушай задачу и выбери ответ.</p>
-          </div>
-        </div>
-        <div class="math-problem" id="math-problem">
-          <div class="math-dots" id="math-dots-a"></div>
-          <div class="math-sign">+</div>
-          <div class="math-dots" id="math-dots-b"></div>
-          <div class="math-sign">=</div>
-          <div class="math-sign math-question">?</div>
-        </div>
-        <div class="game-options" id="math-game-options"></div>
-        <p class="game-result" id="math-game-result" aria-live="polite"></p>
-        <div class="game-controls">
-          <button class="secondary-button" id="repeat-math-game-button" type="button">🔊 Повтори</button>
-          <button class="secondary-button stop-button" id="stop-math-game-button" type="button">⬅ Назад к цифрам</button>
-        </div>
-      </div>
-
-      <div class="inline-game" id="number-game" hidden>
-        <div class="guide-panel guide-panel-game">
-          <div class="guide-copy">
-            <p class="guide-text" id="number-game-guide-text">Слушай, что ищем.</p>
-          </div>
-        </div>
-        <p class="game-task" id="number-game-task">Нажми «Игра», чтобы начать</p>
-        <div class="game-options" id="number-game-options"></div>
-        <p class="game-result" id="number-game-result" aria-live="polite"></p>
-        <div class="game-controls">
-          <button class="secondary-button" id="repeat-number-game-button" type="button">🔊 Повтори</button>
-          <button class="secondary-button stop-button" id="stop-number-game-button" type="button">⬅ Назад к цифрам</button>
-        </div>
-      </div>
-    </section>
-
-    <section class="lesson-card activity-lesson" id="activity-lesson" hidden>
-      <div class="guide-panel">
-        <div class="guide-copy">
-          <p class="guide-text" id="activity-guide-text">Слушай и выбирай.</p>
-        </div>
-      </div>
-      <div class="lesson-header">
-        <div>
-          <p class="section-label" id="activity-label">Задание</p>
-          <h2 id="activity-title">Слоговая тропа</h2>
-        </div>
-      </div>
-      <div class="activity-grid" id="activity-grid"></div>
-      <p class="game-result" id="activity-result" aria-live="polite"></p>
-    </section>
-  </main>
-
-  <dialog class="app-dialog" id="onboarding-dialog">
-    <form class="dialog-panel" id="onboarding-form" method="dialog">
-      <div class="dialog-heading">
-        <div>
-          <p class="section-label">Старт для родителя</p>
-          <h2>Подберём обучение</h2>
-        </div>
-      </div>
-      <div class="auth-choice">
-        <button class="secondary-button" id="google-login-button" type="button">Продолжить с Google</button>
-      </div>
-      <label class="field-label">
-        Email родителя
-        <input id="parent-email-input" name="parentEmail" type="email" autocomplete="email" placeholder="parent@email.com">
-      </label>
-      <label class="field-label">
-        Имя ребёнка
-        <input id="onboarding-child-name-input" name="childName" autocomplete="off" placeholder="Например, Миша">
-      </label>
-      <label class="field-label">
-        Возраст
-        <select id="onboarding-child-age-input" name="age">
-          <option value="3">3 года</option>
-          <option value="4">4 года</option>
-          <option value="5">5 лет</option>
-          <option value="6">6 лет</option>
-        </select>
-      </label>
-      <label class="field-label">
-        Для чего учимся
-        <select id="learning-goal-input" name="learningGoal">
-          <option value="habit">Привычка каждый день</option>
-          <option value="letters">Буквы и звуки</option>
-          <option value="school">Подготовка к школе</option>
-          <option value="speech">Речь и внимание</option>
-        </select>
-      </label>
-      <label class="field-label">
-        Что ребёнку интересно
-        <input id="onboarding-interests-input" name="interests" autocomplete="off" placeholder="динозавры, космос, машинки">
-      </label>
-      <div class="field-label">
-        Кто будет рядом
-        <div class="companion-picker" id="onboarding-companion-picker">
-          <button class="companion-choice is-selected" type="button" data-companion="lion">🦁 Барри</button>
-          <button class="companion-choice" type="button" data-companion="robot">🤖 Роби</button>
-          <button class="companion-choice" type="button" data-companion="dino">🦖 Дино</button>
-          <button class="companion-choice" type="button" data-companion="fox">🦊 Лисёнок</button>
-        </div>
-      </div>
-      <div class="dialog-actions">
-        <button class="primary-button" type="submit">Начать бесплатно</button>
-      </div>
-    </form>
-  </dialog>
-
-  <dialog class="app-dialog" id="profile-dialog">
-    <form class="dialog-panel" id="profile-form" method="dialog">
-      <div class="dialog-heading">
-        <div>
-          <p class="section-label">Родительский шаг</p>
-          <h2>Настроим мир ребёнка</h2>
-        </div>
-        <button class="icon-button" id="close-profile-dialog" type="button" aria-label="Закрыть">×</button>
-      </div>
-      <label class="field-label">
-        Имя ребёнка
-        <input id="child-name-input" name="childName" autocomplete="off" placeholder="Например, Миша">
-      </label>
-      <label class="field-label">
-        Возраст
-        <select id="child-age-input" name="age">
-          <option value="3">3 года</option>
-          <option value="4">4 года</option>
-          <option value="5">5 лет</option>
-          <option value="6">6 лет</option>
-        </select>
-      </label>
-      <label class="field-label">
-        Интересы
-        <input id="child-interests-input" name="interests" autocomplete="off" placeholder="динозавры, космос, машинки">
-      </label>
-      <div class="field-label">
-        Герой
-        <div class="companion-picker" id="profile-companion-picker">
-          <button class="companion-choice" type="button" data-companion="lion">🦁 Барри</button>
-          <button class="companion-choice" type="button" data-companion="robot">🤖 Роби</button>
-          <button class="companion-choice" type="button" data-companion="dino">🦖 Дино</button>
-          <button class="companion-choice" type="button" data-companion="fox">🦊 Лисёнок</button>
-        </div>
-      </div>
-      <div class="dialog-actions">
-        <button class="primary-button" id="save-profile-button" type="submit">Сохранить</button>
-        <button class="secondary-button" id="skip-profile-button" type="button">Позже</button>
-      </div>
-    </form>
-  </dialog>
-
-  <dialog class="app-dialog" id="ai-dialog">
-    <div class="dialog-panel">
-      <div class="dialog-heading">
-        <div>
-          <p class="section-label">AI mock</p>
-          <h2>Собери сказку</h2>
-        </div>
-        <button class="icon-button" id="close-ai-dialog" type="button" aria-label="Закрыть">×</button>
-      </div>
-      <div class="builder-grid" id="story-builder"></div>
-      <div class="dialog-actions">
-        <button class="primary-button" id="generate-story-button" type="button">▶ Рассказать сказку</button>
-        <button class="secondary-button" id="repeat-story-button" type="button">🔊 Ещё раз</button>
-      </div>
-      <article class="story-output" id="story-output" aria-live="polite">
-        Выбери героя, место и настроение. Барри расскажет сказку вслух.
-      </article>
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#101c1d"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Буквик"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="manifest" href="game.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><title>Буквик · Долина светлячков</title><meta name="description" content="Браузерное приключение львёнка Барри: исследуй четыре зоны, находи буквы и зажги маяк."><link rel="stylesheet" href="adventure.css?v=10"></head>
+<body><noscript>Чтобы играть в «Буквик», включи JavaScript в браузере.</noscript><main class="shell" id="gameShell">
+<header class="top"><div class="brand"><span class="seal" aria-hidden="true">✦</span><div><strong>БУКВИК</strong><small>ПРИКЛЮЧЕНИЯ БАРРИ</small></div></div><div class="actions"><button id="full" aria-label="На весь экран" title="На весь экран" hidden>⛶</button><button id="audio" aria-label="Звук" aria-pressed="true">🔊</button><button id="pause" aria-label="Пауза">Ⅱ</button></div></header>
+<section class="frame" aria-label="Игра Буквик"><canvas id="game" tabindex="0" aria-label="Долина светлячков. Используй стрелки для движения и пробел для прыжка."></canvas>
+  <div class="hud"><div><small id="chapter">МИР 01 · ЭТАП 01</small><strong id="stageName">Тропа светлячков</strong></div><div class="counts"><span id="letters" title="Звуки и слоги">А</span><span id="gems" title="Светлячки">✦ 0</span></div></div>
+  <button class="doorButton" id="door" aria-label="Войти в тайник" hidden>🚪 <span id="doorCaption">Войти</span></button>
+  <div id="cue" class="cue" aria-live="polite" hidden><div><strong id="cueText"></strong><small id="cueHint"></small></div><button id="listen" aria-label="Послушать звук ещё раз" hidden>🔊</button></div>
+  <div id="answerRail" class="answerRail" role="group" aria-label="Выбери звук" hidden>
+   <button id="answerAudio" aria-label="Послушать звук">🔊</button>
+   <button id="answer0" class="answer" aria-keyshortcuts="1"></button>
+   <button id="answer1" class="answer" aria-keyshortcuts="2"></button>
+  </div>
+  <div class="overlay" id="landing"><div class="card intro"><small class="eyebrow">МИР 01 · ЧЕТЫРЕ МАРШРУТА</small><h1>Долина<br>светлячков</h1><p>Львёнок Барри ищет буквы, чтобы зажечь старый маяк.</p><div class="modes" aria-label="Выбери игру"><button class="modeBtn" id="gentle" aria-label="Лёгкая прогулка, одна кнопка"><span aria-hidden="true">🐣</span><b>Прогулка</b><small>Одна кнопка</small></button><button class="modeBtn" id="play" aria-label="Приключение, управляй Барри"><span aria-hidden="true">🦁</span><b>Приключение</b><small>Беги, прыгай, бросай</small></button><button class="modeBtn" id="lettersMode" aria-label="Послушать буквы"><span aria-hidden="true">🎧</span><b>Звуки</b><small>Нажми и слушай</small></button></div><button class="menuVoice" id="islandFromHome">🏝 Остров</button> <button class="menuVoice" id="modeHelp" aria-label="Послушать, чем отличаются игры">🔊 Как играть</button><small id="inputNote" class="muted">← → двигаться · пробел прыгать</small></div></div>
+  <div class="overlay" id="menu" hidden><div class="card"><small class="eyebrow">ПРИКЛЮЧЕНИЕ</small><h2>Пауза</h2><button class="primary" id="resume">Продолжить</button><button class="secondary" id="auto" aria-pressed="false">Автобег: выкл.</button><button class="secondary" id="stages">🗺 Карта мира</button><button class="secondary" id="home">⌂ Выбор игры</button><button class="secondary" id="roomBack" hidden>↩ Из тайника</button><a class="legacy" href="classic.html">К прежним урокам и счёту ↗</a></div></div>
+  <div class="overlay" id="map" hidden><div class="card"><small class="eyebrow">МИР 01</small><h2>Долина светлячков</h2><div id="mapList" class="mapList"></div><button class="secondary" id="islandFromMap">🏝 Остров Барри</button><button class="secondary" id="mapClose">Назад</button></div></div>
+  <div class="overlay" id="listenRoom" hidden><div class="card listening"><small class="eyebrow">НАЖМИ И ПОСЛУШАЙ</small><h2>🎧 Звуки</h2><div class="soundTiles" aria-label="Звуки"><button data-clip="А" aria-label="Послушать А">А</button><button data-clip="У" aria-label="Послушать У">У</button><button data-clip="М" aria-label="Послушать М">М</button><button data-clip="МА" aria-label="Послушать МА">МА</button></div><button class="secondary" id="listenBack" aria-label="Вернуться к выбору режима">⌂ Назад</button></div></div>
+  <div class="overlay" id="island" hidden><div class="card islandCard">
+    <div class="islandHead"><div><small>КАРТА ПРИКЛЮЧЕНИЙ</small><h2>Остров Барри</h2></div><button class="islandBack" id="islandBack" aria-label="Назад с острова">↩</button></div>
+    <div class="islandBoard">
+     <svg class="islandArt" viewBox="0 0 500 266" aria-hidden="true">
+      <defs>
+       <linearGradient id="isleSea" x2="0" y2="1"><stop stop-color="#294a69"/><stop offset="1" stop-color="#20666e"/></linearGradient>
+       <linearGradient id="isleGrass" x2="0" y2="1"><stop stop-color="#98c77b"/><stop offset="1" stop-color="#4e8c65"/></linearGradient>
+       <pattern id="weave" width="7" height="7" patternUnits="userSpaceOnUse"><path d="M0 0l7 7M7 0L0 7" stroke="#fff" stroke-opacity=".13" stroke-width=".75"/></pattern>
+      </defs>
+      <rect width="500" height="266" fill="url(#isleSea)"/>
+      <path d="M22 75q26-9 53 0m-38 8q37-11 59 0m335 26q22-8 49 0M18 223q33-9 74 1m304 15q32-10 77-2M173 247q41 10 91 1" fill="none" stroke="#96d9d5" stroke-opacity=".43" stroke-width="3" stroke-linecap="round"/>
+      <path d="M37 176Q65 108 144 94Q241 61 304 90Q371 101 408 127L463 169Q473 195 433 221Q338 247 246 236Q129 239 63 214Q30 199 37 176" fill="#ac7b56" stroke="#583b50" stroke-width="5"/>
+      <path d="M34 171Q57 115 148 89Q233 62 304 84Q367 89 408 120L462 158Q476 178 432 203Q333 231 243 221Q128 225 66 201Q35 191 34 171" fill="url(#isleGrass)" stroke="#d4df9b" stroke-width="3"/>
+      <path d="M34 171Q57 115 148 89Q233 62 304 84Q367 89 408 120L462 158Q476 178 432 203Q333 231 243 221Q128 225 66 201Q35 191 34 171" fill="url(#weave)"/>
+      <path d="M70 180C129 183 131 133 162 138S211 216 256 191 315 124 346 148 392 195 436 177" fill="none" stroke="#d6bc84" stroke-width="20" stroke-linecap="round"/>
+      <path d="M70 180C129 183 131 133 162 138S211 216 256 191 315 124 346 148 392 195 436 177" fill="none" stroke="#fff0bc" stroke-width="2" stroke-dasharray="3 6" stroke-linecap="round"/>
+      <g id="isleBuild0" class="isleBuild"><path d="M72 163v-43q0-25 25-25t25 25v43h-13v-43q0-13-12-13t-12 13v43z" fill="#f0a76b" stroke="#704b5e" stroke-width="3"/><path d="M75 136h9m25 0h10m-30-34 4 9m26 5-11 4" stroke="#ffdaad" stroke-width="2"/></g>
+      <g id="isleBuild1" class="isleBuild"><path d="M168 127l7-30 36-13" fill="none" stroke="#5b6741" stroke-width="8" stroke-linecap="round"/><circle cx="202" cy="78" r="17" fill="#8ec56f"/><path d="M189 92q21-13 31 7 8 29-18 29-23 0-13-36" fill="#f8cb68" stroke="#93613c" stroke-width="3"/><path d="M190 101h28m-29 7h31m-28 7h26" stroke="#ba864f" stroke-width="2"/><circle cx="205" cy="116" r="4" fill="#724b37"/></g>
+      <g id="isleBuild2" class="isleBuild"><path d="M238 171q23-27 52-34l34 14q-38 7-53 36z" fill="#e3a66f" stroke="#825959" stroke-width="4"/><path d="M247 165l30 15m-20-22 27 16m-17-23 28 15m-17-22 27 16m-18-20 25 14" stroke="#8f5a45" stroke-width="2"/><path d="M237 167q26-28 54-34m-22 48q21-26 52-32" fill="none" stroke="#ffdca6" stroke-width="3"/></g>
+      <g id="isleBuild3" class="isleBuild"><path d="M386 91L315 65l75 42 104-27-105 8z" fill="#ffe9a4" opacity=".52"/><path d="M368 153l9-56h25l8 56z" fill="#fff2be" stroke="#725268" stroke-width="3"/><path d="M371 137l35-8-2-14-30 7z" fill="#e58676"/><rect x="375" y="84" width="29" height="17" rx="3" fill="#fff39e" stroke="#725268" stroke-width="3"/><path d="M372 84l17-18 18 18z" fill="#d36369" stroke="#725268" stroke-width="3"/></g>
+      <g id="isleExtraRiver" class="isleBuild"><path d="M367 224q15 7 51-4l10-12-69 6z" fill="#f0ab71" stroke="#674860" stroke-width="3"/><path d="M391 214v-23l17 15z" fill="#cff6f5" stroke="#446780" stroke-width="2"/></g>
+      <g id="isleExtraMine" class="isleBuild"><path d="M41 174l-8-19 19-37 17 29-8 25z" fill="#a594e6" stroke="#513f72" stroke-width="3"/><path d="M52 120l1 42-12 13m12-13 16-15" stroke="#eee1ff" fill="none" stroke-width="2"/></g>
+     </svg>
+     <span id="islandBarry" class="islandBarry" aria-hidden="true"><img src="assets/art/island-barry.png" alt="" width="58" height="58"></span>
+     <button class="isleNode isleN0" id="islandStage0">1</button><button class="isleNode isleN1" id="islandStage1">2</button><button class="isleNode isleN2" id="islandStage2">3</button><button class="isleNode isleN3" id="islandStage3">4</button>
     </div>
-  </dialog>
-
-  <script src="product-core.js?v=deploy-ready-1"></script>
-  <script type="module" src="lumi-3d.js"></script>
-  <script src="app.js?v=deploy-ready-1"></script>
-</body>
-</html>
+    <div class="islandWords">
+      <div class="islandTiles" aria-label="Постройки из букв"><button id="islandWord0">А</button><button id="islandWord1">У</button><button id="islandWord2">М</button><button id="islandWord3">МА</button></div>
+      <p id="islandDetail" aria-live="polite"></p><small id="islandProgress"></small>
+    </div>
+  </div></div>
+  <div class="overlay" id="complete" hidden><div class="card"><small class="eyebrow" id="endTag">МАРШРУТ ПРОЙДЕН</small><h2 id="endTitle"></h2><p id="endText"></p><button class="primary islandReward" id="islandFromFinish">🏝 Посмотреть остров</button><button class="secondary" id="next">Дальше →</button><button class="secondary" id="replay">Сыграть ещё раз</button></div></div>
+</section>
+<section class="controls" aria-label="Управление"><div class="pad"><div id="stick" class="stick" role="group" aria-label="Джойстик: двигай влево или вправо"><div class="stickDisc" id="stickDisc" aria-hidden="true"><span>‹</span><span>›</span><i></i></div></div><button class="touch" id="left" aria-label="Влево">◀</button><button class="touch" id="right" aria-label="Вправо">▶</button></div><div class="abilities"><button class="touch spark" id="spark" aria-label="Пустить искру" aria-keyshortcuts="F X"><span class="sparkGlyph" aria-hidden="true">☄</span><span class="sparkWord" aria-hidden="true">Бросок</span><span id="sparkCount" class="sparkAmmo">0</span></button><button class="touch jump" id="jump" aria-label="Прыжок">↑ <span>ПРЫЖОК</span></button></div></section>
+<footer>Коротко нажми для низкого прыжка, держи для высокого.</footer>
+</main>
+<aside class="rotateGate" id="rotateGate" role="status" hidden>
+  <svg viewBox="0 0 96 82" width="132" height="113" aria-hidden="true" fill="none">
+    <rect x="15" y="11" width="29" height="53" rx="6" stroke="currentColor" stroke-width="3" opacity=".36"/>
+    <path d="M52 13c16 0 26 8 27 22m-8-5 8 6 7-8" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="38" y="42" width="53" height="29" rx="6" fill="#254842" stroke="currentColor" stroke-width="3.5"/>
+    <path d="M83 53v7" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+  </svg>
+  <h2>Поверни телефон</h2><p>Положи его на бок, чтобы играть.</p>
+</aside><script src="levels.js?v=2"></script><script src="art.js?v=1"></script><script src="rooms.js?v=5"></script><script src="gimmicks.js?v=6"></script><script src="adventure.js?v=11"></script></body></html>

@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#152e38"><title>Буквик · Приключения Барри</title><link rel="stylesheet" href="style.css?v=5"></head>
+<body><header><button type="button" class="logo" id="reset-home"><span>Б</span>Буквик</button><b id="total">⭐ 0</b></header>
+<main><section id="menu"><div class="hero"><div><p class="tag">Платформер для маленьких героев</p><h1>Приключения<br>Барри</h1><p>Прыгай за ключами, перехитри стражей и открой сундук в конце главы!</p><button class="main" id="play">Играть за Барри</button></div><img src="barry.svg" alt="Львёнок Барри"></div>
+<div class="selector"><label>Мир <select id="select-track"><option value="read">🌿 Лес букв</option><option value="math">🏝 Остров чисел</option></select></label><label>Уровень <select id="select-level"></select></label><p id="level-note" aria-live="polite"></p><div class="chapter-select" id="chapter-select" aria-label="Подуровни"></div><p>На компьютере: ← → и пробел. На телефоне: удерживай стрелки и нажимай «Прыжок».</p></div></section>
+<section id="game" hidden><div class="hud"><button class="quiet" id="back">Выход</button><strong id="stage"></strong><span id="run-score">⭐ 0</span></div><div class="chapter-line"><span id="chapter-step"></span><span id="chapter-progress"></span></div>
+<div class="view"><canvas id="world" aria-label="Игровое поле. Управляй Барри стрелками и прыгай пробелом."></canvas><div class="objective" id="objective"><strong>Вперёд, Барри!</strong><small>Удерживай правую стрелку. Прыгай за звёздами.</small></div><div id="notice" class="notice" aria-live="polite"></div></div>
+<div class="controls"><div><button aria-label="Движение влево" id="left" data-control="left">◀</button><button aria-label="Движение вправо" id="right" data-control="right">▶</button></div><button id="auto-run" type="button" aria-pressed="false">Бег выкл.</button><button aria-label="Прыжок" id="jump" data-control="jump">⬆ Прыжок</button></div>
+<div id="keys" aria-label="Подсказки и ключи" hidden></div>
+</section></main>
+<dialog id="win"><div class="trophy">🏆</div><h2 id="win-title">Глава пройдена!</h2><p id="win-text"></p><div class="win-buttons"><button class="main" id="next-level">Следующий уровень</button><button class="quiet" id="win-home">На острова</button></div></dialog>
+<footer>Без таймера и жизней. Прогресс остаётся в этом браузере.</footer>
+<script src="core.js"></script><script src="worlds.js?v=5"></script><script src="chapters.js?v=5"></script><script src="platform.js?v=5"></script></body></html>
